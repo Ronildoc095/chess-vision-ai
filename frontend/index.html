@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Vision Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">♞</div>
+        <div>
+          <div class="brand-name">CHESS VISION <span>STUDIO</span></div>
+          <div class="brand-subtitle">Human vs AI · visão computacional em tempo real</div>
+        </div>
+      </div>
+      <div class="top-status">
+        <div class="status-pill" id="camera-pill"><span class="dot green"></span>CÂMERA</div>
+        <div class="status-pill" id="ai-pill"><span class="dot amber"></span>IA</div>
+        <div class="status-pill accent" id="ready-pill">INICIANDO</div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="left-pane">
+        <div class="card board-card">
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">TABULEIRO AO VIVO</div>
+              <h1 id="turn-title">Calibrando câmera</h1>
+            </div>
+            <div class="turn-badge" id="turn-badge">AGUARDANDO</div>
+          </div>
+
+          <div class="board-area" id="board-area">
+            <div class="board-wrap calibrating" id="board-wrap">
+            <img id="video-feed" alt="Câmera do tabuleiro" />
+            <div class="calibration-layer" id="calibration-layer">
+              <div class="calibration-copy">
+                <div class="calibration-title">Calibre o tabuleiro · 4 pontos</div>
+                <div id="calibration-message">Clique no canto superior esquerdo</div>
+              </div>
+              <div class="calibration-points" id="calibration-points"></div>
+            </div>
+            <div class="feed-overlay" id="feed-overlay"></div>
+            </div>
+          </div>
+
+          <div class="board-footer">
+            <div class="metric">
+              <span class="metric-label">MOVIMENTO</span>
+              <strong id="motion-value">0.0000</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">DETECTOR</span>
+              <strong id="candidate-value">—</strong>
+            </div>
+            <div class="metric status-wide">
+              <span class="metric-label">STATUS</span>
+              <strong id="status-detail">Selecione os quatro cantos.</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="players-row">
+          <div class="player-card active" id="player-human">
+            <div class="player-icon white-piece">♙</div>
+            <div class="player-meta">
+              <div class="player-role">JOGADOR</div>
+              <div class="player-name">Você</div>
+            </div>
+            <div class="player-count" id="white-count">0</div>
+          </div>
+          <div class="player-card" id="player-ai">
+            <div class="player-icon black-piece">♟</div>
+            <div class="player-meta">
+              <div class="player-role">OPONENTE</div>
+              <div class="player-name">OpenAI</div>
+            </div>
+            <div class="player-count" id="black-count">0</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="right-pane">
+        <section class="card ai-card">
+          <div class="ai-header">
+            <div>
+              <div class="eyebrow">PRÓXIMO LANCE</div>
+              <h2>Recomendação da IA</h2>
+            </div>
+            <div class="ai-live"><span class="dot green"></span><span id="ai-live-text">ONLINE</span></div>
+          </div>
+
+          <div class="ai-thinking hidden" id="ai-thinking">
+            <div class="thinking-ring"></div>
+            <div>
+              <div class="thinking-title">Analisando posição</div>
+              <div class="thinking-sub">A IA está escolhendo entre os movimentos legais.</div>
+            </div>
+          </div>
+
+          <div class="suggestion" id="suggestion">
+            <div class="suggestion-piece">
+              <div class="piece-glyph" id="ai-piece-icon">♟</div>
+              <div>
+                <div class="piece-name" id="ai-piece-name">Aguardando sua jogada</div>
+                <div class="piece-type" id="ai-piece-type">PEÇA DA IA</div>
+              </div>
+            </div>
+
+            <div class="move-main" id="ai-san">—</div>
+            <div class="move-route" id="ai-route">— → —</div>
+            <div class="move-instruction" id="ai-instruction">Depois do seu lance, a IA vai sugerir exatamente como mover a peça.</div>
+
+            <div class="reason-box">
+              <div class="reason-title">POR QUE ESTE LANCE?</div>
+              <div class="reason-text" id="ai-reason">A explicação aparecerá aqui.</div>
+            </div>
+          </div>
+
+          <div class="ai-actions">
+            <button class="btn ghost" id="retry-ai">Analisar novamente</button>
+            <button class="btn ghost" id="clear-ai">Limpar</button>
+          </div>
+        </section>
+
+        <section class="card moves-card">
+          <div class="moves-head">
+            <div>
+              <div class="eyebrow">HISTÓRICO</div>
+              <h2>Partida</h2>
+            </div>
+            <div class="move-count" id="move-count">0 lances</div>
+          </div>
+
+          <div class="moves-table-wrap">
+            <table class="moves-table">
+              <thead>
+                <tr><th>#</th><th>BRANCAS · VOCÊ</th><th>PRETAS · IA</th></tr>
+              </thead>
+              <tbody id="moves-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card position-card">
+          <div class="position-head">
+            <div>
+              <div class="eyebrow">POSIÇÃO ATUAL</div>
+              <h2>FEN</h2>
+            </div>
+            <button class="copy-btn" id="copy-fen">COPIAR</button>
+          </div>
+          <div class="fen-text" id="fen-value">—</div>
+        </section>
+
+        <div class="actions-row">
+          <button class="btn primary" id="new-game">Nova partida</button>
+          <button class="btn" id="save-pgn">Salvar PGN</button>
+          <button class="btn" id="config-ai">Configurar IA</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-bar">
+      <div id="footer-status">Inicializando Chess Vision Studio</div>
+      <div class="footer-right">WEBCAM → PYTHON → CHESS RULES → OPENAI</div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="config-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">CONFIGURAÇÃO</div>
+          <h2>OpenAI</h2>
+        </div>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <label>API Key</label>
+      <input id="api-key" type="password" placeholder="sk-..." />
+      <label>Modelo</label>
+      <input id="api-model" type="text" value="gpt-5.6-luna" />
+      <p class="modal-note">A chave alterada aqui fica somente na sessão atual. O projeto também carrega <code>.env</code> automaticamente na inicialização.</p>
+      <div class="modal-actions">
+        <button class="btn" id="modal-cancel">Cancelar</button>
+        <button class="btn primary" id="modal-save">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
